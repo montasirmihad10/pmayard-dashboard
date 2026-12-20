@@ -13,12 +13,9 @@ dist-ssr
 *.local
 
 # Environment variables — never commit secrets
-.env
-.env.*
 !.env.example
 
 # Editor directories and files
-.vscode/*
 !.vscode/extensions.json
 .idea
 .DS_Store
@@ -34,3 +31,4 @@ dist-ssr
 *.orig
 *.zip
 .vercel
+config.bat

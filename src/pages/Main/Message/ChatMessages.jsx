@@ -693,22 +693,27 @@ export default function ChatMessages({
   bottomRef,
   isLoading,
   selectedUser,
+  oppositeUser,
 }) {
   const { user } = useSelector((state) => state.auth);
   const currentUserId = user?._id;
   const [previewImage, setPreviewImage] = useState(null);
 
-  // Try multiple paths to reach the other user's profile image
-  const displayUser =
-    selectedUser?.users?.[0]?.roleId ||
+  // Prefer the opposite user resolved by the backend (messages API), which is
+  // always the real other participant. Fall back to the conversation object.
+  const fallbackUser =
     selectedUser?.otherUser?.roleId ||
     selectedUser?.otherUser ||
+    selectedUser?.users?.[0]?.roleId ||
     null;
 
-  // UserAvatar resolves relative paths and { url } objects itself.
-  const displayUserImage = displayUser?.profileImage || null;
+  // UserAvatar resolves relative paths/{ url } objects and ignores the default
+  // placeholder image, showing initials instead.
+  const displayUserImage =
+    oppositeUser?.userImage || fallbackUser?.profileImage || null;
 
-  const displayName = displayUser?.name || displayUser?.userName || "";
+  const displayName =
+    oppositeUser?.userName || fallbackUser?.name || fallbackUser?.userName || "";
 
   if (isLoading) {
     return <ChatSkeleton />;

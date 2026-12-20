@@ -638,6 +638,7 @@ export default function Message({ type }) {
                 bottomRef={bottomRef}
                 isLoading={showLoader}
                 selectedUser={selectedUser}
+                oppositeUser={isGroupChat ? null : messagesData?.data?.oppositeUser}
               />
             )}
 
