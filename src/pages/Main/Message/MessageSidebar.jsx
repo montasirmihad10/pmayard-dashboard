@@ -2,6 +2,7 @@ import { Skeleton } from "antd";
 import UserAvatar from "../../../components/UserAvatar";
 import { useState } from "react";
 import { FiUsers } from "react-icons/fi";
+import { isDefaultAvatar } from "../../../utils/utils";
 
 const resolveMediaUrl = (value) => {
   if (!value) return null;
@@ -39,6 +40,8 @@ export const getGroupAvatarUrl = (item) => {
     item?.avatar ||
     item?.profileImage ||
     null;
+  // Never treat the placeholder screenshot as a real group image.
+  if (isDefaultAvatar(candidate)) return null;
   return resolveMediaUrl(candidate);
 };
 

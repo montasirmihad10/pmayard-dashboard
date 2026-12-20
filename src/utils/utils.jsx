@@ -26,6 +26,23 @@ export const getImageUrl = (image) => {
   return `${base}${normalized}`;
 };
 
+/**
+ * True when an image value points at the backend's placeholder picture
+ * (`.../profile.png`, a phone screenshot). The server also returns it for any
+ * missing file, so every "no real photo" case must be treated as empty and
+ * shown as initials. Matches the file name in any folder and ignores query
+ * strings, so it works for relative paths, `{ url, path }` objects and full URLs.
+ */
+export const isDefaultAvatar = (image) => {
+  const url = getImageUrl(image);
+  if (!url) return true;
+  return /\/profile\.png$/i.test(url.split("?")[0]);
+};
+
+/** Resolved image URL only when it is a real upload; null for the placeholder. */
+export const resolveRealImageUrl = (image) =>
+  isDefaultAvatar(image) ? null : getImageUrl(image);
+
 export const StatCard = ({ title, value, icon: Icon, colorClass }) => (
   <div className="flex items-center gap-4 p-5 md:p-6 bg-white rounded-2xl shadow-sm border border-gray-100 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
     <div

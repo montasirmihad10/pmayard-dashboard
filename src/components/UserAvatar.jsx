@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
-import { getImageUrl } from "../utils/utils";
+import { getImageUrl, isDefaultAvatar } from "../utils/utils";
 
-// The backend's default picture (`/images/profile.png`) is a placeholder that
+// The backend's default picture (`.../profile.png`) is a placeholder that
 // every user without an upload gets, and the server also returns it for any
 // missing image file. Treat it as "no picture" and show initials instead.
-const DEFAULT_IMAGE_PATH = /\/images\/profile\.png$/i;
-// Size of that placeholder file, so it is caught even when served as a fallback.
-const isDefaultPlaceholder = (img) =>
+// Secondary guard for the exact placeholder file (a 720x1600 phone
+// screenshot), in case it is ever served from an unexpected path the name
+// check would miss. Kept exact so real portrait photos are never hidden.
+const isScreenshotShape = (img) =>
   img.naturalWidth === 720 && img.naturalHeight === 1600;
 
 const COLORS = [
@@ -41,7 +42,7 @@ const colorFor = (name) => {
  */
 export default function UserAvatar({ image, name, size = 40, className = "" }) {
   const url = getImageUrl(image);
-  const usable = url && !DEFAULT_IMAGE_PATH.test(url.split("?")[0]);
+  const usable = url && !isDefaultAvatar(image);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => setFailed(false), [url]);
@@ -57,7 +58,7 @@ export default function UserAvatar({ image, name, size = 40, className = "" }) {
         style={style}
         className={`flex-shrink-0 rounded-full object-cover bg-gray-100 ${className}`}
         onError={() => setFailed(true)}
-        onLoad={(e) => isDefaultPlaceholder(e.currentTarget) && setFailed(true)}
+        onLoad={(e) => isScreenshotShape(e.currentTarget) && setFailed(true)}
       />
     );
   }
